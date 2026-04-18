@@ -1,0 +1,299 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: ENAWII TELEVISION IPTV API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: iptv
+    description: IPTV channel operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /iptv/categories:
+    get:
+      operationId: getCategories
+      tags: [iptv]
+      summary: Get all channel categories
+      description: Returns list of available IPTV channel categories
+      responses:
+        "200":
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /iptv/channels:
+    get:
+      operationId: getChannels
+      tags: [iptv]
+      summary: Get all live channels
+      description: Returns list of all available IPTV live channels
+      parameters:
+        - name: category_id
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter channels by category ID
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Search channels by name
+      responses:
+        "200":
+          description: List of channels
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Channel"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /iptv/stream/{stream_id}:
+    get:
+      operationId: fetchStreamById
+      tags: [iptv]
+      summary: Get stream URL for a channel
+      description: Returns the stream URL for a specific channel
+      parameters:
+        - name: stream_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: The stream ID of the channel
+      responses:
+        "200":
+          description: Stream info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreamInfo"
+        "404":
+          description: Stream not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /iptv/epg/{stream_id}:
+    get:
+      operationId: getEpg
+      tags: [iptv]
+      summary: Get EPG (Electronic Program Guide) for a channel
+      description: Returns current and upcoming programs for a channel
+      parameters:
+        - name: stream_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: EPG data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EpgInfo"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+  /iptv/featured:
+    get:
+      operationId: getFeaturedChannels
+      tags: [iptv]
+      summary: Get featured/popular channels
+      description: Returns a curated list of popular/featured channels
+      responses:
+        "200":
+          description: Featured channels
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Channel"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Category:
+      type: object
+      properties:
+        category_id:
+          type: string
+        category_name:
+          type: string
+        parent_id:
+          type: integer
+      required:
+        - category_id
+        - category_name
+        - parent_id
+
+    Channel:
+      type: object
+      properties:
+        num:
+          type: integer
+        name:
+          type: string
+        stream_type:
+          type: string
+          nullable: true
+        stream_id:
+          type: integer
+        stream_icon:
+          type: string
+          nullable: true
+        epg_channel_id:
+          type: string
+          nullable: true
+        added:
+          type: string
+          nullable: true
+        category_id:
+          type: string
+          nullable: true
+        custom_sid:
+          type: string
+          nullable: true
+        tv_archive:
+          type: integer
+          nullable: true
+        direct_source:
+          type: string
+          nullable: true
+        tv_archive_duration:
+          type: integer
+          nullable: true
+      required:
+        - num
+        - name
+        - stream_id
+
+    StreamInfo:
+      type: object
+      properties:
+        stream_id:
+          type: integer
+        name:
+          type: string
+        url:
+          type: string
+        direct_url:
+          type: string
+        container:
+          type: string
+      required:
+        - stream_id
+        - name
+        - url
+
+    EpgInfo:
+      type: object
+      properties:
+        stream_id:
+          type: integer
+        current:
+          $ref: "#/components/schemas/EpgProgram"
+        upcoming:
+          type: array
+          items:
+            $ref: "#/components/schemas/EpgProgram"
+      required:
+        - stream_id
+
+    EpgProgram:
+      type: object
+      properties:
+        id:
+          type: string
+        epg_id:
+          type: string
+        title:
+          type: string
+        lang:
+          type: string
+        start:
+          type: string
+        end:
+          type: string
+        description:
+          type: string
+        channel_id:
+          type: string
+      required:
+        - id
+        - title
+        - start
+        - end
+
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message

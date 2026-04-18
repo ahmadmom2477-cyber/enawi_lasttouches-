@@ -1,0 +1,74 @@
+================================================================
+  ENAWII TELEVISION — Render.com Deployment Guide
+================================================================
+
+STEP 1 — Create a Web Service on Render.com
+--------------------------------------------
+Type         : Web Service
+Environment  : Node
+Region       : Pick closest to your users (Frankfurt / Oregon)
+Branch       : main (or your production branch)
+Root dir     : (leave empty)
+
+STEP 2 — Build & Start Commands
+---------------------------------
+Build command:
+  pnpm install --frozen-lockfile && pnpm --filter @workspace/enawii-tv run build && pnpm --filter @workspace/api-server run build
+
+Start command:
+  node artifacts/api-server/dist/index.mjs
+
+STEP 3 — Environment Variables (set in Render dashboard → Environment)
+------------------------------------------------------------------------
+Key                  Value
+---                  -----
+NODE_ENV             production
+PORT                 (leave blank — Render sets this automatically)
+
+XTREAM1_HOST         http://g-tv.cx:1991
+XTREAM1_USERNAME     HAMIDI-NOUREDINE2
+XTREAM1_PASSWORD     8Jma2rUQvw
+
+XTREAM2_HOST         http://zngma.com:80
+XTREAM2_USERNAME     fererrachidmousaif
+XTREAM2_PASSWORD     00:c3:f4:90:cd:29
+
+STEP 4 — Serve the Frontend from the API Server
+-------------------------------------------------
+The API server already serves /api/* routes.
+Add the following block to artifacts/api-server/src/index.ts (before the 404 handler)
+so it also serves the built React app in production:
+
+  import { join } from "path";
+  import { existsSync } from "fs";
+
+  if (process.env.NODE_ENV === "production") {
+    const staticDir = join(import.meta.dirname, "../../enawii-tv/dist");
+    if (existsSync(staticDir)) {
+      app.use(express.static(staticDir));
+      app.get("*", (_req, res) => {
+        res.sendFile(join(staticDir, "index.html"));
+      });
+    }
+  }
+
+STEP 5 — Smart TV (Sony / Google TV) Access
+---------------------------------------------
+Once deployed your app runs at:   https://your-app.onrender.com
+
+On your Sony TV with Google TV:
+  1. Open the built-in browser (or download "Web Browser" from Play Store)
+  2. Navigate to your Render URL
+  3. The app auto-detects Smart TV displays, OR add ?tv=1 to the URL
+     e.g.  https://your-app.onrender.com/?tv=1
+  4. Use the D-pad to navigate, OK button to select, Back to go back
+
+NOTES
+-----
+- Free Render plan spins down after 15 min of inactivity.
+  Upgrade to Starter ($7/mo) to keep it always-on.
+- FFmpeg is available in the Render environment (Ubuntu-based).
+  Transcoding will work out of the box for H.265/4K channels.
+- The app caches channel data for 5 minutes, so a cold start
+  fetches both IPTV sources once, then serves from memory.
+================================================================

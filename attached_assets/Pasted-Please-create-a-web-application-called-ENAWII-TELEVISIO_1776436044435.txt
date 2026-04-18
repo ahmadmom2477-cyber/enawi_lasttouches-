@@ -1,0 +1,42 @@
+Please create a web application called "ENAWII TELEVISION" that will allow users to watch IPTV channels directly without the need for registration or login. The app will be free for the trial period, allowing users to browse and stream channels from an Xtream IPTV provider.
+
+Here are the detailed requirements:
+
+1. Backend (Server-Side):
+Objective: The backend should handle requests from the frontend and fetch IPTV channels and stream URLs using the Xtream API with the provided credentials.
+API Credentials:
+Host: http://g-tv.cx:1991/
+Username: HAMIDI-NOUREDINE2
+Password: 8Jma2rUQvw
+Backend Tasks:
+Use the provided Xtream IPTV credentials to authenticate and fetch the list of available channels.
+Provide a RESTful API endpoint that returns the list of IPTV channels and their corresponding stream URLs.
+Ensure that the server handles API interactions efficiently and securely.
+2. Frontend (Client-Side):
+Objective: The frontend will display the available IPTV channels, allow users to click and select a channel, and stream the content using a video player.
+There should be no login required for users to access and start viewing channels.
+Frontend Tasks:
+Display the list of IPTV channels dynamically, fetched from the backend API.
+Allow users to click on a channel to stream its content.
+Use an HTML5 video player or a custom player (e.g., Video.js) to handle the video playback.
+Optionally, provide an upload subtitle feature for users to upload .srt subtitle files for channels that don't have subtitles.
+3. Key Features:
+No login required: Users can directly access the channels without having to register or log in.
+Ad-free viewing: Initially, the app will provide ad-free access to IPTV channels for the trial period.
+Stream multiple channels: Allow users to stream multiple channels in real-time.
+Upload subtitles: Allow users to upload subtitles (.srt files) for non-English content.
+Responsive design: Ensure that the app is responsive and works well on both mobile and desktop devices.
+4. Real-Time Communication (WebSocket/Socket.IO):
+Objective: Implement a real-time connection between the client and server to manage continuous video streaming.
+Why use WebSocket/Socket.IO:
+Persistent connection: WebSocket will provide a continuous connection between the client and server for smooth, uninterrupted streaming.
+Performance: Using Socket.IO will help efficiently manage multiple concurrent users (up to 5 at a time) without overloading the server.
+5. Hosting and Deployment:
+The app should be hosted on a cloud service like Heroku, AWS, or DigitalOcean, and should use HTTPS to ensure secure communication.
+Ensure that the backend can handle multiple simultaneous requests from users without downtime.
+6. Future Enhancements (Optional):
+Once the trial period is complete, implement a subscription model for users to access premium channels or content.
+Add additional features such as favorites, watch history, or personalized recommendations.
+Additional Notes:
+Ensure that the application provides a seamless user experience for streaming IPTV, and make it as simple as possible for users to access channels.
+Handle errors gracefully, such as when a channel is not available or if there's an issue with streaming.
